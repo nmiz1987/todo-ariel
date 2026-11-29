@@ -3,7 +3,7 @@ import { TASKS, TASK_IDS } from './tasks';
 it('has the eight morning tasks in order', () => {
   expect(TASKS.map((t) => t.title)).toEqual([
     'להתעורר',
-    'ללכת לשירותים ולשטוף ידיים',
+    'ללכת לשירותים',
     'לצחצח שיניים',
     'לנעול נעליים',
     'להסתרק',
