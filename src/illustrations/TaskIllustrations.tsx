@@ -36,39 +36,35 @@ function Smile({ x, y, w = 8 }: { x: number; y: number; w?: number }) {
 export function WakeUpArt() {
   return (
     <Frame bg="#d9ecfb">
-      {/* sun peeking in */}
-      <g stroke="#ffc34d" strokeWidth="3" strokeLinecap="round">
-        <line x1="90" y1="12" x2="90" y2="18" />
-        <line x1="106" y1="28" x2="100" y2="28" />
-        <line x1="101" y1="17" x2="97" y2="21" />
-        <line x1="79" y1="17" x2="83" y2="21" />
-        <line x1="101" y1="39" x2="97" y2="35" />
-      </g>
-      <circle cx="90" cy="28" r="9" fill="#ffd96b" />
-      {/* bed */}
-      <rect x="12" y="46" width="11" height="52" rx="5" fill="#d4a27a" />
-      <rect x="99" y="66" width="9" height="32" rx="4" fill="#d4a27a" />
-      <rect x="18" y="76" width="86" height="14" rx="6" fill="#ffffff" />
-      <ellipse cx="34" cy="73" rx="13" ry="6" fill="#ffffff" stroke="#e9d3dc" strokeWidth="2" />
-      {/* girl sitting up and stretching */}
-      <path d="M33 66 Q24 52 26 42" stroke={SKIN} strokeWidth="6" strokeLinecap="round" fill="none" />
-      <path d="M51 66 Q60 52 58 42" stroke={SKIN} strokeWidth="6" strokeLinecap="round" fill="none" />
-      <rect x="32" y="58" width="20" height="18" rx="8" fill="#c9b8f2" />
-      <circle cx="42" cy="50" r="11" fill={SKIN} />
-      <path d="M31 50 Q30 36 42 37 Q54 36 53 50 Q50 42 42 42 Q34 42 31 50 Z" fill={HAIR} />
-      <circle cx="38" cy="50" r="1.6" fill={INK} />
-      <circle cx="46" cy="50" r="1.6" fill={INK} />
-      <circle cx="35" cy="54" r="2" fill={BLUSH} />
-      <circle cx="49" cy="54" r="2" fill={BLUSH} />
-      <Smile x={42} y={55} w={6} />
-      {/* blanket */}
-      <path d="M30 70 Q62 62 104 68 L104 88 Q60 92 30 88 Z" fill="#f7b6c8" />
-      <path d="M30 70 Q62 62 104 68" stroke="#e98fae" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <circle cx="58" cy="78" r="2.4" fill="#ffffff" opacity="0.8" />
-      <circle cx="74" cy="76" r="2.4" fill="#ffffff" opacity="0.8" />
-      <circle cx="90" cy="78" r="2.4" fill="#ffffff" opacity="0.8" />
-      <rect x="14" y="96" width="6" height="8" rx="2" fill="#b98762" />
-      <rect x="100" y="96" width="6" height="8" rx="2" fill="#b98762" />
+      {/* window with the sun rising */}
+      <rect x="38" y="12" width="44" height="28" rx="4" fill="#fff1c2" stroke="#ffffff" strokeWidth="3" />
+      <path d="M48 40 A12 12 0 0 1 72 40 Z" fill="#ffd96b" />
+      <line x1="60" y1="12" x2="60" y2="40" stroke="#ffffff" strokeWidth="2.5" />
+      <line x1="38" y1="26" x2="82" y2="26" stroke="#ffffff" strokeWidth="2.5" />
+      {/* headboard with a heart */}
+      <path d="M18 104 V60 Q18 48 30 48 H90 Q102 48 102 60 V104 Z" fill="#d4a27a" />
+      <path d="M60 58 C56 54 54 51 56 49 C58 48 60 49 60 50 C60 49 62 48 64 49 C66 51 64 54 60 58 Z" fill="#f7b6c8" />
+      <ellipse cx="60" cy="74" rx="30" ry="10" fill="#ffffff" />
+      {/* girl peeking out, one eye open */}
+      <ellipse cx="60" cy="72" rx="18" ry="15" fill={HAIR} />
+      <circle cx="60" cy="74" r="12.5" fill={SKIN} />
+      <path d="M47.5 72 Q47 60 60 61 Q73 60 72.5 72 Q69 65 60 65 Q51 65 47.5 72 Z" fill={HAIR} />
+      <circle cx="55" cy="74" r="2" fill={INK} />
+      <circle cx="55.7" cy="73.3" r="0.7" fill="#ffffff" />
+      <path d="M63 74 Q65 72 67 74" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+      <circle cx="51" cy="78" r="2.3" fill={BLUSH} />
+      <circle cx="69" cy="78" r="2.3" fill={BLUSH} />
+      <Smile x={60} y={79} w={6} />
+      {/* blanket pulled up, hands on the edge */}
+      <path d="M14 86 Q60 80 106 86 L106 104 Q60 110 14 104 Z" fill="#f7b6c8" />
+      <path d="M14 86 Q60 80 106 86" stroke="#ffffff" strokeWidth="4" fill="none" strokeLinecap="round" />
+      <circle cx="50" cy="85" r="4.2" fill={SKIN} />
+      <circle cx="70" cy="85" r="4.2" fill={SKIN} />
+      <circle cx="34" cy="96" r="2.4" fill="#ffffff" opacity="0.8" />
+      <circle cx="60" cy="96" r="2.4" fill="#ffffff" opacity="0.8" />
+      <circle cx="86" cy="96" r="2.4" fill="#ffffff" opacity="0.8" />
+      <path d="M96 24 L98 19 L100 24 L105 26 L100 28 L98 33 L96 28 L91 26 Z" fill="#ffd96b" />
+      <circle cx="22" cy="34" r="3" fill="#f7b6c8" />
     </Frame>
   );
 }
@@ -129,31 +125,54 @@ export function TeethArt() {
   );
 }
 
-function Shoe({ x, y }: { x: number; y: number }) {
+export function ShoesArt() {
   return (
-    <g transform={`translate(${x} ${y})`}>
+    <Frame bg="#ffe8dc">
+      {/* tongue */}
       <path
-        d="M2 30 C2 18 12 14 22 16 L32 18 C42 19 50 24 52 34 L52 38 H2 Z"
+        d="M44 46 Q46 36 54 38 Q58 40 56 50 Z"
+        fill="#fde3ec"
+        stroke="#d96690"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      {/* upper */}
+      <path
+        d="M18 80 L18 54 Q18 46 26 46 L44 46 Q50 46 53 52 L60 62 Q66 67 78 67 L94 69 Q106 71 106 80 Z"
         fill="#f28bb0"
         stroke="#d96690"
         strokeWidth="2.5"
         strokeLinejoin="round"
       />
-      <path d="M14 18 Q24 12 34 19" fill="none" stroke="#d96690" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="34" cy="19" r="3" fill="#ffd96b" stroke="#d96690" strokeWidth="1.5" />
-      <rect x="0" y="37" width="54" height="7" rx="3.5" fill="#c9b8f2" />
-      <path d="M8 28 Q14 24 22 26" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
-    </g>
-  );
-}
-
-export function ShoesArt() {
-  return (
-    <Frame bg="#ffe8dc">
-      <Shoe x={8} y={40} />
-      <Shoe x={58} y={52} />
-      <path d="M22 30 L24 25 L26 30 L31 32 L26 34 L24 39 L22 34 L17 32 Z" fill="#ffd96b" />
-      <circle cx="96" cy="34" r="3" fill="#f7b6c8" />
+      {/* toe cap */}
+      <path
+        d="M86 68 Q104 70 106 80 L86 80 Q84 74 86 68 Z"
+        fill="#ffffff"
+        stroke="#d96690"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      {/* laces and bow */}
+      <g stroke="#ffffff" strokeWidth="3" strokeLinecap="round">
+        <line x1="47" y1="54" x2="54" y2="49" />
+        <line x1="51" y1="60" x2="58" y2="55" />
+        <line x1="56" y1="65" x2="62" y2="60" />
+      </g>
+      <path
+        d="M52 49 Q42 38 48 36 Q54 36 52 49 Q60 40 64 44 Q64 50 52 49"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* heart on the side */}
+      <path d="M33 66 C29 62 27 58 30 56 C32 55 33 57 33 58 C33 57 34 55 36 56 C39 58 37 62 33 66 Z" fill="#ffd96b" />
+      {/* sole */}
+      <rect x="14" y="78" width="94" height="12" rx="6" fill="#ffffff" stroke="#c9b8f2" strokeWidth="2.5" />
+      <line x1="22" y1="84" x2="100" y2="84" stroke="#c9b8f2" strokeWidth="2" strokeDasharray="4 4" strokeLinecap="round" />
+      <path d="M92 34 L94 29 L96 34 L101 36 L96 38 L94 43 L92 38 L87 36 Z" fill="#ffd96b" />
+      <circle cx="24" cy="32" r="3" fill="#f7b6c8" />
     </Frame>
   );
 }
@@ -161,24 +180,24 @@ export function ShoesArt() {
 export function HairArt() {
   return (
     <Frame bg="#d9ecfb">
-      <g transform="rotate(-32 56 60)">
-        <rect x="49" y="60" width="14" height="50" rx="7" fill="#e17ea0" />
-        <rect x="53" y="68" width="6" height="30" rx="3" fill="#f4a9c2" />
-        <ellipse cx="56" cy="38" rx="22" ry="27" fill="#f28bb0" />
-        <ellipse cx="56" cy="38" rx="16" ry="21" fill="#fde3ec" />
-        {[-8, 0, 8].map((dx) =>
-          [-12, -4, 4, 12].map((dy) => (
-            <circle key={`${dx}:${dy}`} cx={56 + dx} cy={38 + dy} r="2" fill="#c9b8f2" />
-          )),
-        )}
+      {/* purple paddle brush */}
+      <g transform="rotate(-30 60 62)">
+        <rect x="52" y="64" width="16" height="46" rx="8" fill="#8a6fd6" />
+        <rect x="57" y="72" width="6" height="28" rx="3" fill="#a894e6" />
+        <ellipse cx="60" cy="40" rx="25" ry="30" fill="#a894e6" stroke="#8a6fd6" strokeWidth="3" />
+        <ellipse cx="60" cy="40" rx="19" ry="23" fill="#e6dffa" />
+        {[
+          [51, 26], [60, 24], [69, 26],
+          [49, 35], [60, 34], [71, 35],
+          [49, 45], [60, 44], [71, 45],
+          [52, 54], [60, 54], [68, 54],
+        ].map(([cx, cy]) => (
+          <circle key={`${cx}:${cy}`} cx={cx} cy={cy} r="2.4" fill="#8a6fd6" />
+        ))}
+        <path d="M44 28 Q46 20 52 17" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
       </g>
-      {/* hair bow */}
-      <g transform="translate(88 30)">
-        <path d="M0 0 L-17 -11 Q-21 0 -17 11 Z" fill="#c9b8f2" stroke="#a894e6" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M0 0 L17 -11 Q21 0 17 11 Z" fill="#c9b8f2" stroke="#a894e6" strokeWidth="2" strokeLinejoin="round" />
-        <circle cx="0" cy="0" r="5" fill="#a894e6" />
-      </g>
-      <path d="M92 78 L94 73 L96 78 L101 80 L96 82 L94 87 L92 82 L87 80 Z" fill="#ffd96b" />
+      <path d="M98 26 C93 21 90 16 94 13 C97 11 98 14 98 15 C98 14 99 11 102 13 C106 16 103 21 98 26 Z" fill="#f7b6c8" />
+      <path d="M92 80 L94 75 L96 80 L101 82 L96 84 L94 89 L92 84 L87 82 Z" fill="#ffd96b" />
     </Frame>
   );
 }
@@ -255,6 +274,37 @@ export function BreakfastArt() {
   );
 }
 
+export function MedicineArt() {
+  return (
+    <Frame bg="#fde8f0">
+      {/* smiling medicine bottle */}
+      <rect x="48" y="26" width="24" height="11" rx="4" fill="#c9b8f2" />
+      <rect x="52" y="36" width="16" height="10" fill="#f7b6c8" />
+      <circle cx="60" cy="72" r="27" fill="#fff5f8" stroke="#f28bb0" strokeWidth="2.5" />
+      <path d="M34 76 A26 26 0 0 0 86 76 Z" fill="#f7b6c8" />
+      <circle cx="52" cy="64" r="2.2" fill={INK} />
+      <circle cx="68" cy="64" r="2.2" fill={INK} />
+      <circle cx="52.7" cy="63.3" r="0.7" fill="#ffffff" />
+      <circle cx="68.7" cy="63.3" r="0.7" fill="#ffffff" />
+      <circle cx="46" cy="70" r="3" fill={BLUSH} />
+      <circle cx="74" cy="70" r="3" fill={BLUSH} />
+      <Smile x={60} y={69} w={10} />
+      <path d="M42 56 Q44 50 50 48" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
+      <path d="M60 92 C56 88 54 85 56 83 C58 82 60 83 60 84.5 C60 83 62 82 64 83 C66 85 64 88 60 92 Z" fill="#ffffff" />
+      {/* floating drops */}
+      <g fill="#bfe6f5" stroke="#8ccbe6" strokeWidth="1.5">
+        <path transform="translate(24 52)" d={DROP} />
+        <path transform="translate(98 48) scale(0.8)" d={DROP} />
+        <path transform="translate(97 90) scale(0.7)" d={DROP} />
+      </g>
+      <path d="M26 86 L28 81 L30 86 L35 88 L30 90 L28 95 L26 90 L21 88 Z" fill="#ffd96b" />
+      <circle cx="88" cy="24" r="3" fill="#c9b8f2" />
+    </Frame>
+  );
+}
+
+const DROP = 'M0 -7 C3 -2 5 1 5 3.5 A5 5 0 0 1 -5 3.5 C-5 1 -3 -2 0 -7 Z';
+
 export const TASK_ART: Record<TaskId, () => ReactElement> = {
   wake: WakeUpArt,
   toilet: ToiletArt,
@@ -263,4 +313,5 @@ export const TASK_ART: Record<TaskId, () => ReactElement> = {
   hair: HairArt,
   krembo: KremboArt,
   breakfast: BreakfastArt,
+  medicine: MedicineArt,
 };
