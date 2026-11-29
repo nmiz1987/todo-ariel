@@ -274,6 +274,37 @@ export function BreakfastArt() {
   );
 }
 
+export function MedicineArt() {
+  return (
+    <Frame bg="#fde8f0">
+      {/* smiling medicine bottle */}
+      <rect x="48" y="26" width="24" height="11" rx="4" fill="#c9b8f2" />
+      <rect x="52" y="36" width="16" height="10" fill="#f7b6c8" />
+      <circle cx="60" cy="72" r="27" fill="#fff5f8" stroke="#f28bb0" strokeWidth="2.5" />
+      <path d="M34 76 A26 26 0 0 0 86 76 Z" fill="#f7b6c8" />
+      <circle cx="52" cy="64" r="2.2" fill={INK} />
+      <circle cx="68" cy="64" r="2.2" fill={INK} />
+      <circle cx="52.7" cy="63.3" r="0.7" fill="#ffffff" />
+      <circle cx="68.7" cy="63.3" r="0.7" fill="#ffffff" />
+      <circle cx="46" cy="70" r="3" fill={BLUSH} />
+      <circle cx="74" cy="70" r="3" fill={BLUSH} />
+      <Smile x={60} y={69} w={10} />
+      <path d="M42 56 Q44 50 50 48" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
+      <path d="M60 92 C56 88 54 85 56 83 C58 82 60 83 60 84.5 C60 83 62 82 64 83 C66 85 64 88 60 92 Z" fill="#ffffff" />
+      {/* floating drops */}
+      <g fill="#bfe6f5" stroke="#8ccbe6" strokeWidth="1.5">
+        <path transform="translate(24 52)" d={DROP} />
+        <path transform="translate(98 48) scale(0.8)" d={DROP} />
+        <path transform="translate(97 90) scale(0.7)" d={DROP} />
+      </g>
+      <path d="M26 86 L28 81 L30 86 L35 88 L30 90 L28 95 L26 90 L21 88 Z" fill="#ffd96b" />
+      <circle cx="88" cy="24" r="3" fill="#c9b8f2" />
+    </Frame>
+  );
+}
+
+const DROP = 'M0 -7 C3 -2 5 1 5 3.5 A5 5 0 0 1 -5 3.5 C-5 1 -3 -2 0 -7 Z';
+
 export const TASK_ART: Record<TaskId, () => ReactElement> = {
   wake: WakeUpArt,
   toilet: ToiletArt,
@@ -282,4 +313,5 @@ export const TASK_ART: Record<TaskId, () => ReactElement> = {
   hair: HairArt,
   krembo: KremboArt,
   breakfast: BreakfastArt,
+  medicine: MedicineArt,
 };

@@ -38,17 +38,17 @@ it('greets Ariel in Hebrew with today\'s date', () => {
   expect(screen.getByText(/29 בנובמבר/)).toBeInTheDocument();
 });
 
-it('lists all seven tasks with illustrations and no checks', () => {
+it('lists all eight tasks with illustrations and no checks', () => {
   renderApp();
   const list = screen.getByRole('list', { name: 'משימות הבוקר' });
   const items = within(list).getAllByRole('listitem');
-  expect(items).toHaveLength(7);
+  expect(items).toHaveLength(8);
   TASKS.forEach((task, i) => {
     expect(items[i]).toHaveTextContent(task.title);
     expect(items[i].querySelector('svg.illustration')).not.toBeNull();
     expect(within(items[i]).getAllByRole('button')[0]).toHaveAttribute('aria-pressed', 'false');
   });
-  expect(screen.getByText('סיימת 0 מתוך 7 משימות')).toBeInTheDocument();
+  expect(screen.getByText('סיימת 0 מתוך 8 משימות')).toBeInTheDocument();
 });
 
 it('marks a task done with a chime and unmarks it with a softer sound', () => {
@@ -57,12 +57,12 @@ it('marks a task done with a chime and unmarks it with a softer sound', () => {
   expect(within(card('teeth')).getAllByRole('button')[0]).toHaveAttribute('aria-pressed', 'true');
   expect(card('teeth')).toHaveClass('is-done');
   expect(sound.playCheck).toHaveBeenCalledTimes(1);
-  expect(screen.getByText('סיימת 1 מתוך 7 משימות')).toBeInTheDocument();
+  expect(screen.getByText('סיימת 1 מתוך 8 משימות')).toBeInTheDocument();
 
   tap('teeth');
   expect(within(card('teeth')).getAllByRole('button')[0]).toHaveAttribute('aria-pressed', 'false');
   expect(sound.playUncheck).toHaveBeenCalledTimes(1);
-  expect(screen.getByText('סיימת 0 מתוך 7 משימות')).toBeInTheDocument();
+  expect(screen.getByText('סיימת 0 מתוך 8 משימות')).toBeInTheDocument();
 });
 
 it('highlights the first unfinished task as the next one, in any order', () => {
@@ -94,7 +94,7 @@ it('keeps progress after a reload on the same day', () => {
   renderApp();
   expect(card('wake')).toHaveClass('is-done');
   expect(card('hair')).toHaveClass('is-done');
-  expect(screen.getByText('סיימת 2 מתוך 7 משימות')).toBeInTheDocument();
+  expect(screen.getByText('סיימת 2 מתוך 8 משימות')).toBeInTheDocument();
 });
 
 it('shows an empty list when opened on a new day', () => {
@@ -149,6 +149,6 @@ it('shows the done banner without replaying confetti when reopened after finishi
 
 it('works with the real clock when no clock is given', () => {
   render(<App />);
-  expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(7);
+  expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(8);
 });
 
