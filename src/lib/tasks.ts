@@ -1,0 +1,18 @@
+export type TaskId = 'wake' | 'toilet' | 'teeth' | 'shoes' | 'hair' | 'krembo' | 'breakfast';
+
+export interface Task {
+  id: TaskId;
+  title: string;
+}
+
+export const TASKS: readonly Task[] = [
+  { id: 'wake', title: 'להתעורר' },
+  { id: 'toilet', title: 'ללכת לשירותים' },
+  { id: 'teeth', title: 'לצחצח שיניים' },
+  { id: 'shoes', title: 'לנעול נעליים' },
+  { id: 'hair', title: 'להסתרק' },
+  { id: 'krembo', title: 'אוכל לקרמבו' },
+  { id: 'breakfast', title: 'לאכול ארוחת בוקר' },
+];
+
+export const TASK_IDS: readonly TaskId[] = TASKS.map((t) => t.id);
