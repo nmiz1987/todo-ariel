@@ -7,7 +7,7 @@ export interface Task {
 
 export const TASKS: readonly Task[] = [
   { id: 'wake', title: 'להתעורר' },
-  { id: 'toilet', title: 'ללכת לשירותים ולשטוף ידיים' },
+  { id: 'toilet', title: 'ללכת לשירותים' },
   { id: 'teeth', title: 'לצחצח שיניים' },
   { id: 'shoes', title: 'לנעול נעליים' },
   { id: 'hair', title: 'להסתרק' },
