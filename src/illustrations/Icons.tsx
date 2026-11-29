@@ -44,13 +44,3 @@ export function CheckIcon({ className }: { className?: string }) {
     </svg>
   );
 }
-
-export function SpeakerIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-      <path d="M8 16 H14 L22 9 V31 L14 24 H8 Z" fill="currentColor" strokeLinejoin="round" />
-      <path d="M27 14 Q31 20 27 26" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-      <path d="M31 10 Q38 20 31 30" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
-}

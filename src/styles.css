@@ -193,7 +193,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 18px 12px 74px;
+  padding: 18px 12px 16px;
   border: 4px solid transparent;
   border-radius: var(--radius);
   background: var(--card);
@@ -215,8 +215,7 @@ body {
   transform: translateY(4px);
   box-shadow: 0 2px 0 var(--pink-200), 0 6px 16px rgba(194, 90, 130, 0.12);
 }
-.task-toggle:focus-visible,
-.task-speak:focus-visible {
+.task-toggle:focus-visible {
   outline: 4px solid var(--lavender);
   outline-offset: 3px;
 }
@@ -273,33 +272,6 @@ body {
   transition: opacity 200ms;
 }
 
-.task-speak {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  translate: -50% 0;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 3px solid var(--pink-100);
-  display: grid;
-  place-items: center;
-  background: var(--pink-50);
-  color: var(--pink-700);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 150ms, background 200ms;
-}
-.task-speak:hover {
-  background: var(--pink-100);
-}
-.task-speak:active {
-  transform: scale(0.9);
-}
-.speak-icon {
-  width: 26px;
-  height: 26px;
-}
 
 /* Next task highlight */
 .task-card.is-next .task-toggle {
@@ -326,11 +298,6 @@ body {
 }
 .task-card.is-done .task-number {
   background: #c6ebdc;
-  color: var(--done-deep);
-}
-.task-card.is-done .task-speak {
-  background: #ddf3ea;
-  border-color: #c6ebdc;
   color: var(--done-deep);
 }
 
@@ -416,12 +383,7 @@ body {
 
 @media (max-width: 420px) {
   .task-toggle {
-    padding: 14px 8px 66px;
-  }
-  .task-speak {
-    width: 46px;
-    height: 46px;
-    bottom: 12px;
+    padding: 14px 8px 12px;
   }
   .task-check {
     width: 34px;

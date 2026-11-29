@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { TASKS, TASK_IDS, type TaskId } from './lib/tasks';
 import { useDailyTasks } from './lib/useDailyTasks';
 import { playCheck, playMelody, playUncheck } from './lib/sound';
-import { canSpeak, speak } from './lib/speech';
 import { Greeting } from './components/Greeting';
 import { ProgressBar } from './components/ProgressBar';
 import { TaskCard } from './components/TaskCard';
@@ -17,7 +16,6 @@ export default function App({ getNow }: { getNow?: () => Date }) {
   const allDone = done.length === total;
   const [celebrating, setCelebrating] = useState(false);
   const wasAllDone = useRef(allDone);
-  const speechAvailable = canSpeak();
 
   useEffect(() => {
     if (allDone && !wasAllDone.current) {
@@ -61,9 +59,7 @@ export default function App({ getNow }: { getNow?: () => Date }) {
               index={index}
               done={isDone(task.id)}
               isNext={nextTask?.id === task.id}
-              canSpeak={speechAvailable}
               onToggle={() => handleToggle(task.id)}
-              onSpeak={() => speak(task.title)}
             />
           ))}
         </ul>
