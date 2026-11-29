@@ -3,17 +3,11 @@ import App, { CELEBRATION_MS } from './App';
 import { STORAGE_KEY } from './lib/storage';
 import { TASKS } from './lib/tasks';
 import * as sound from './lib/sound';
-import * as speech from './lib/speech';
 
 vi.mock('./lib/sound', () => ({
   playCheck: vi.fn(() => true),
   playUncheck: vi.fn(() => true),
   playMelody: vi.fn(() => true),
-}));
-
-vi.mock('./lib/speech', () => ({
-  canSpeak: vi.fn(() => true),
-  speak: vi.fn(() => true),
 }));
 
 const MORNING = new Date(2026, 10, 29, 7, 30);
@@ -34,7 +28,6 @@ function tap(id: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(speech.canSpeak).mockReturnValue(true);
 });
 
 afterEach(() => vi.useRealTimers());
@@ -86,16 +79,9 @@ it('highlights the first unfinished task as the next one, in any order', () => {
   expect(document.querySelectorAll('.is-next')).toHaveLength(1);
 });
 
-it('reads a task aloud when the speaker button is pressed', () => {
+it('has a single button per task, with no read-aloud button', () => {
   renderApp();
-  fireEvent.click(screen.getByRole('button', { name: 'הקראה: אוכל לקרמבו' }));
-  expect(speech.speak).toHaveBeenCalledWith('אוכל לקרמבו');
-  expect(card('krembo')).not.toHaveClass('is-done');
-});
-
-it('hides speaker buttons when the browser cannot speak', () => {
-  vi.mocked(speech.canSpeak).mockReturnValue(false);
-  renderApp();
+  TASKS.forEach((t) => expect(within(card(t.id)).getAllByRole('button')).toHaveLength(1));
   expect(screen.queryByRole('button', { name: /הקראה/ })).toBeNull();
 });
 

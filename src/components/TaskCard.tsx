@@ -1,18 +1,16 @@
 import type { Task } from '../lib/tasks';
 import { TASK_ART } from '../illustrations/TaskIllustrations';
-import { CheckIcon, SpeakerIcon } from '../illustrations/Icons';
+import { CheckIcon } from '../illustrations/Icons';
 
 interface Props {
   task: Task;
   index: number;
   done: boolean;
   isNext: boolean;
-  canSpeak: boolean;
   onToggle: () => void;
-  onSpeak: () => void;
 }
 
-export function TaskCard({ task, index, done, isNext, canSpeak, onToggle, onSpeak }: Props) {
+export function TaskCard({ task, index, done, isNext, onToggle }: Props) {
   const Art = TASK_ART[task.id];
   const classes = ['task-card', done && 'is-done', isNext && 'is-next'].filter(Boolean).join(' ');
   return (
@@ -33,16 +31,6 @@ export function TaskCard({ task, index, done, isNext, canSpeak, onToggle, onSpea
         <span className="task-title">{task.title}</span>
         <CheckIcon className="task-check" />
       </button>
-      {canSpeak && (
-        <button
-          type="button"
-          className="task-speak"
-          aria-label={`הקראה: ${task.title}`}
-          onClick={onSpeak}
-        >
-          <SpeakerIcon className="speak-icon" />
-        </button>
-      )}
     </li>
   );
 }
