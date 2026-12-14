@@ -1,9 +1,47 @@
 type AudioCtor = typeof AudioContext;
 
 let ctx: AudioContext | null = null;
+let listening = false;
+
+/**
+ * iOS Safari breaks the audio context when the screen is locked or the app is
+ * backgrounded: the context becomes "interrupted" (or "suspended"), and often
+ * stays silent even after resume() reports "running". The reliable fix is to
+ * drop the context whenever the page is hidden and build a fresh one on the
+ * next tap, which is a user gesture iOS accepts for starting audio.
+ */
+function dropContext(): void {
+  const old = ctx;
+  ctx = null;
+  if (old && old.state !== 'closed') {
+    try {
+      void old.close().catch(() => undefined);
+    } catch {
+      // ignore: some browsers throw if close() is unsupported
+    }
+  }
+}
+
+function onVisibilityChange(): void {
+  if (document.visibilityState === 'hidden') dropContext();
+}
+
+function onPageShow(e: PageTransitionEvent): void {
+  // Restored from the back/forward cache: the old context is stale.
+  if (e.persisted) dropContext();
+}
+
+function listenForLifecycle(): void {
+  if (listening) return;
+  listening = true;
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('pagehide', dropContext);
+  window.addEventListener('pageshow', onPageShow);
+}
 
 function getContext(): AudioContext | null {
-  if (ctx) return ctx;
+  if (ctx && ctx.state !== 'closed') return ctx;
+  ctx = null;
   const w = window as Window & { webkitAudioContext?: AudioCtor };
   const Ctor: AudioCtor | undefined = window.AudioContext ?? w.webkitAudioContext;
   if (!Ctor) return null;
@@ -12,12 +50,19 @@ function getContext(): AudioContext | null {
   } catch {
     return null;
   }
+  listenForLifecycle();
   return ctx;
 }
 
-/** Test helper: forget the cached audio context. */
+/** Test helper: forget the cached audio context and lifecycle listeners. */
 export function resetAudioForTests(): void {
   ctx = null;
+  if (listening) {
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('pagehide', dropContext);
+    window.removeEventListener('pageshow', onPageShow);
+    listening = false;
+  }
 }
 
 interface Note {
@@ -29,7 +74,26 @@ interface Note {
 function playNotes(notes: readonly Note[], type: OscillatorType, volume: number): boolean {
   const c = getContext();
   if (!c) return false;
-  if (c.state === 'suspended') void c.resume();
+  // Anything other than "running" (e.g. "suspended", or iOS's "interrupted")
+  // needs a resume. Schedule the notes once it resolves so they start from the
+  // live clock instead of a frozen one.
+  if (c.state !== 'running') {
+    try {
+      c.resume().then(
+        () => scheduleNotes(c, notes, type, volume),
+        () => dropContext(),
+      );
+    } catch {
+      dropContext();
+      return false;
+    }
+    return true;
+  }
+  scheduleNotes(c, notes, type, volume);
+  return true;
+}
+
+function scheduleNotes(c: AudioContext, notes: readonly Note[], type: OscillatorType, volume: number): void {
   const start = c.currentTime + 0.01;
   for (const note of notes) {
     const osc = c.createOscillator();
@@ -46,7 +110,6 @@ function playNotes(notes: readonly Note[], type: OscillatorType, volume: number)
     osc.start(t0);
     osc.stop(t1 + 0.05);
   }
-  return true;
 }
 
 /** Bright two-note chime when a task is marked done. */
