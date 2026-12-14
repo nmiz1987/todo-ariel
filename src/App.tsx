@@ -9,6 +9,12 @@ import { Confetti } from './components/Confetti';
 import { DoneBanner } from './components/DoneBanner';
 
 export const CELEBRATION_MS = 7000;
+/** Pause after a check so the tick animation is seen before the page moves. */
+export const SCROLL_DELAY_MS = 450;
+
+function prefersReducedMotion() {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
 
 export default function App({ getNow }: { getNow?: () => Date }) {
   const { day, done, toggle, isDone } = useDailyTasks(TASK_IDS, getNow);
@@ -16,6 +22,8 @@ export default function App({ getNow }: { getNow?: () => Date }) {
   const allDone = done.length === total;
   const [celebrating, setCelebrating] = useState(false);
   const wasAllDone = useRef(allDone);
+  const pageRef = useRef<HTMLElement>(null);
+  const [scrollRequest, setScrollRequest] = useState(0);
 
   useEffect(() => {
     if (allDone && !wasAllDone.current) {
@@ -32,11 +40,29 @@ export default function App({ getNow }: { getNow?: () => Date }) {
     return () => window.clearTimeout(timer);
   }, [celebrating]);
 
+  // After a task is checked, bring the next unfinished task to the middle of
+  // the screen (or the done banner, once everything is finished).
+  useEffect(() => {
+    if (!scrollRequest) return;
+    const timer = window.setTimeout(() => {
+      const target = pageRef.current?.querySelector('.task-card.is-next, .done-banner');
+      target?.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    }, SCROLL_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [scrollRequest]);
+
   const nextTask = TASKS.find((t) => !isDone(t.id));
 
   const handleToggle = (id: TaskId) => {
-    if (isDone(id)) playUncheck();
-    else playCheck();
+    if (isDone(id)) {
+      playUncheck();
+    } else {
+      playCheck();
+      setScrollRequest((n) => n + 1);
+    }
     toggle(id);
   };
 
@@ -44,7 +70,7 @@ export default function App({ getNow }: { getNow?: () => Date }) {
 
   return (
     <div className="app">
-      <main className="page">
+      <main className="page" ref={pageRef}>
         <Greeting now={new Date(y, m - 1, d)} />
         <ProgressBar completed={done.length} total={total} />
         {allDone && <DoneBanner />}
