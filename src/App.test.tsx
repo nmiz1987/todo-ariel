@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import App, { CELEBRATION_MS } from './App';
+import App, { CELEBRATION_MS, SCROLL_DELAY_MS } from './App';
 import { STORAGE_KEY } from './lib/storage';
 import { TASKS } from './lib/tasks';
 import * as sound from './lib/sound';
@@ -152,3 +152,79 @@ it('works with the real clock when no clock is given', () => {
   expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(8);
 });
 
+
+describe('auto-scroll to the next task', () => {
+  let scrolled: { el: Element; opts: ScrollIntoViewOptions | boolean | undefined }[];
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    scrolled = [];
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+      opts?: ScrollIntoViewOptions | boolean,
+    ) {
+      scrolled.push({ el: this, opts });
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    // @ts-expect-error jsdom has no matchMedia of its own
+    delete window.matchMedia;
+  });
+
+  it('smoothly centres the next unfinished task a moment after a check', () => {
+    renderApp();
+    tap('wake');
+    expect(scrolled).toHaveLength(0);
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    expect(scrolled).toHaveLength(1);
+    expect(scrolled[0].el).toBe(card('toilet'));
+    expect(scrolled[0].opts).toEqual({ behavior: 'smooth', block: 'center' });
+  });
+
+  it('skips ahead to the first unfinished task, even when tasks are done out of order', () => {
+    renderApp();
+    tap('toilet');
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    expect(scrolled.at(-1)?.el).toBe(card('wake'));
+
+    tap('wake');
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    expect(scrolled.at(-1)?.el).toBe(card(TASKS[2].id));
+  });
+
+  it('does not scroll when a task is unchecked', () => {
+    renderApp();
+    tap('wake');
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    tap('wake');
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    expect(scrolled).toHaveLength(1);
+  });
+
+  it('only scrolls once when tasks are checked quickly in a row', () => {
+    renderApp();
+    tap('wake');
+    tap('toilet');
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    expect(scrolled).toHaveLength(1);
+    expect(scrolled[0].el).toBe(card(TASKS[2].id));
+  });
+
+  it('scrolls to the done banner after the last task', () => {
+    renderApp();
+    TASKS.forEach((t) => tap(t.id));
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    expect(scrolled).toHaveLength(1);
+    expect(scrolled[0].el).toBe(screen.getByText('כל הכבוד, אריאל!').closest('.done-banner'));
+  });
+
+  it('jumps without animation when the device asks for reduced motion', () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    renderApp();
+    tap('wake');
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    expect(scrolled[0].opts).toEqual({ behavior: 'auto', block: 'center' });
+  });
+});
