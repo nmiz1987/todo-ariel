@@ -6,7 +6,7 @@ The interface is in Hebrew and laid out right to left. It works on desktop, phon
 
 ## Features
 
-- **A list per child.** A switch at the top of the page moves between Ariel and Ori. Each has their own tasks and progress, and the last choice is remembered.
+- **A list per child.** A switch that stays at the top of the screen moves between Ariel and Ori. Each has their own tasks and progress, and the last choice is remembered.
 - **Eight illustrated tasks**, each with a hand-drawn SVG illustration (no emoji or image assets), for a child who can't read yet.
 - **Tap to toggle.** Tapping a card marks it done; tapping again undoes it. Tasks can be done in any order, and the first unfinished task is highlighted as "next".
 - **Progress bar** that fills right to left, with one dot per task and a live text label for screen readers.
