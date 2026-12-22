@@ -12,18 +12,20 @@ interface DayState<T> {
   done: T[];
 }
 
+/** `key` is where progress is saved. It must stay the same for the life of the component. */
 export function useDailyTasks<T extends string>(
+  key: string,
   ids: readonly T[],
   getNow: () => Date = systemNow,
 ) {
   const [state, setState] = useState<DayState<T>>(() => {
     const day = toDayKey(getNow());
-    return { day, done: loadDone(day, ids) };
+    return { day, done: loadDone(key, day, ids) };
   });
 
   useEffect(() => {
-    saveDone(state.day, state.done);
-  }, [state]);
+    saveDone(key, state.day, state.done);
+  }, [key, state]);
 
   useEffect(() => {
     const checkDay = () => {

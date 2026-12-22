@@ -58,6 +58,40 @@ body {
     max(16px, env(safe-area-inset-left));
 }
 
+/* Child switch */
+.child-switch {
+  display: flex;
+  max-width: 420px;
+  margin: 0 auto 20px;
+  padding: 6px;
+  gap: 6px;
+  background: var(--pink-100);
+  border-radius: 999px;
+}
+.child-option {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.child-name {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  border-radius: 999px;
+  font-size: clamp(1.2rem, 4.8vw, 1.5rem);
+  color: var(--pink-700);
+  transition: background 200ms ease, color 200ms ease;
+}
+.child-option input:checked + .child-name {
+  background: var(--pink-700);
+  color: #ffffff;
+}
+.child-option input:focus-visible + .child-name {
+  outline: 4px solid var(--lavender);
+  outline-offset: 3px;
+}
+
 /* Greeting */
 .greeting {
   display: flex;
