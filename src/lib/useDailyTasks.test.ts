@@ -1,13 +1,15 @@
 import { act, renderHook } from '@testing-library/react';
 import { DAY_CHECK_INTERVAL_MS, useDailyTasks } from './useDailyTasks';
-import { STORAGE_KEY } from './storage';
+import { storageKey } from './storage';
+
+const KEY = storageKey('ariel');
 
 const ids = ['wake', 'teeth', 'shoes'] as const;
 
 function setup(start: Date) {
   let now = start;
   const getNow = () => now;
-  const hook = renderHook(() => useDailyTasks(ids, getNow));
+  const hook = renderHook(() => useDailyTasks(KEY, ids, getNow));
   return {
     ...hook,
     setNow: (d: Date) => {
@@ -16,7 +18,7 @@ function setup(start: Date) {
   };
 }
 
-const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+const stored = () => JSON.parse(localStorage.getItem(KEY)!);
 
 afterEach(() => vi.useRealTimers());
 
@@ -37,13 +39,13 @@ it('starts empty and toggles tasks on and off, keeping task order', () => {
 });
 
 it('restores progress for the same day after a reload', () => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: '2026-11-29', done: ['teeth'] }));
+  localStorage.setItem(KEY, JSON.stringify({ date: '2026-11-29', done: ['teeth'] }));
   const { result } = setup(new Date(2026, 10, 29, 9));
   expect(result.current.done).toEqual(['teeth']);
 });
 
 it('starts a clean list on a new day', () => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: '2026-11-28', done: ['teeth'] }));
+  localStorage.setItem(KEY, JSON.stringify({ date: '2026-11-28', done: ['teeth'] }));
   const { result } = setup(new Date(2026, 10, 29, 6));
   expect(result.current.done).toEqual([]);
 });
@@ -110,6 +112,6 @@ it('removes its listeners on unmount', () => {
 });
 
 it('uses the real clock by default', () => {
-  const { result } = renderHook(() => useDailyTasks(ids));
+  const { result } = renderHook(() => useDailyTasks(KEY, ids));
   expect(result.current.day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });

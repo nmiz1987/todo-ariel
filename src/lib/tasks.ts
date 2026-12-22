@@ -5,7 +5,8 @@ export interface Task {
   title: string;
 }
 
-export const TASKS: readonly Task[] = [
+// Each child has their own list, so one can be changed without affecting the other.
+export const ARIEL_TASKS: readonly Task[] = [
   { id: 'wake', title: 'להתעורר' },
   { id: 'toilet', title: 'ללכת לשירותים' },
   { id: 'teeth', title: 'לצחצח שיניים' },
@@ -16,4 +17,13 @@ export const TASKS: readonly Task[] = [
   { id: 'medicine', title: 'לקחת תרופה' },
 ];
 
-export const TASK_IDS: readonly TaskId[] = TASKS.map((t) => t.id);
+export const ORI_TASKS: readonly Task[] = [
+  { id: 'wake', title: 'להתעורר' },
+  { id: 'toilet', title: 'ללכת לשירותים' },
+  { id: 'teeth', title: 'לצחצח שיניים' },
+  { id: 'shoes', title: 'לנעול נעליים' },
+  { id: 'hair', title: 'להסתרק' },
+  { id: 'krembo', title: 'אוכל לקרמבו' },
+  { id: 'breakfast', title: 'לאכול ארוחת בוקר' },
+  { id: 'medicine', title: 'לקחת תרופה' },
+];

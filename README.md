@@ -1,12 +1,13 @@
-# Ariel's Morning Tasks
+# Morning Tasks for Ariel and Ori
 
-A morning routine checklist for a four-year-old. Each morning the child sees an illustrated list of tasks, taps each one as it is done, watches a progress bar fill up, and gets confetti and a short melody when everything is finished.
+A morning routine checklist for two children, each with their own list and progress. Each morning the child sees an illustrated list of tasks, taps each one as it is done, watches a progress bar fill up, and gets confetti and a short melody when everything is finished.
 
 The interface is in Hebrew and laid out right to left. It works on desktop, phone and tablet, and all data stays in the browser on the device.
 
 ## Features
 
-- **Seven illustrated tasks**, each with a hand-drawn SVG illustration (no emoji or image assets), for a child who can't read yet.
+- **A list per child.** A switch that stays at the top of the screen moves between Ariel and Ori. Each has their own tasks and progress, and the last choice is remembered. Switching scrolls to that child's next task.
+- **Eight illustrated tasks**, each with a hand-drawn SVG illustration (no emoji or image assets), for a child who can't read yet.
 - **Tap to toggle.** Tapping a card marks it done; tapping again undoes it. Tasks can be done in any order, and the first unfinished task is highlighted as "next".
 - **Progress bar** that fills right to left, with one dot per task and a live text label for screen readers.
 - **Celebration.** Finishing the last task triggers confetti and a short original melody, shows a "well done" banner at the end of the list, and scrolls to the bottom of the page.
@@ -54,13 +55,17 @@ The app is a single-page client-only React app with no backend and no router. Al
 ```mermaid
 flowchart TD
     main[main.tsx] --> App
-    App --> useDailyTasks
-    App --> sound[lib/sound]
-    App --> Greeting
-    App --> ProgressBar
-    App --> TaskCard
-    App --> DoneBanner
-    App --> Confetti
+    App --> children[lib/children]
+    App --> storage
+    App --> ChildSwitch
+    App --> Checklist
+    Checklist --> useDailyTasks
+    Checklist --> sound[lib/sound]
+    Checklist --> Greeting
+    Checklist --> ProgressBar
+    Checklist --> TaskCard
+    Checklist --> DoneBanner
+    Checklist --> Confetti
     TaskCard --> art[illustrations]
     useDailyTasks --> storage[lib/storage]
     useDailyTasks --> date[lib/date]
@@ -73,9 +78,11 @@ flowchart TD
 ```
 src/
 ├── main.tsx                  Entry point: mounts <App /> in StrictMode
-├── App.tsx                   Page composition, celebration logic, sound triggers
+├── App.tsx                   Selected child and page composition
 ├── styles.css                Design tokens, layout, animations
 ├── components/
+│   ├── ChildSwitch.tsx       Switch between the children
+│   ├── Checklist.tsx         One child's list, celebration logic, sound triggers
 │   ├── Greeting.tsx          Personal greeting and today's date in Hebrew
 │   ├── ProgressBar.tsx       Accessible progress bar (role="progressbar")
 │   ├── TaskCard.tsx          One task: illustration, title, done state
@@ -85,7 +92,8 @@ src/
 │   ├── TaskIllustrations.tsx One SVG component per task, mapped by task id
 │   └── Icons.tsx             Sun, star and check icons
 └── lib/
-    ├── tasks.ts              The task list (single source of truth)
+    ├── children.ts           The children and their task lists
+    ├── tasks.ts              Each child's tasks (single source of truth)
     ├── useDailyTasks.ts      State hook: toggling, persistence, midnight reset
     ├── storage.ts            Validated localStorage read/write
     ├── date.ts               Local day key and Hebrew date formatting
@@ -96,6 +104,8 @@ src/
 
 All task state is owned by the `useDailyTasks` hook. It holds `{ day, done }`, where `day` is a local-time key (`YYYY-MM-DD`) and `done` is the list of completed task ids, always kept in task order.
 
+`App` renders `Checklist` with the child's id as its `key`, so switching starts a fresh checklist that loads that child's own progress.
+
 - **Initial load:** the hook reads storage for today's key. Data saved under any other day is ignored, so each day starts empty.
 - **Persistence:** every state change is written back to storage.
 - **Rollover while open:** a tablet can stay open overnight, so the hook checks the date every 30 seconds and also on `visibilitychange` and `focus`, since browsers often pause timers in background tabs.
@@ -104,17 +114,19 @@ All task state is owned by the `useDailyTasks` hook. It holds `{ day, done }`, w
 
 ### Persistence format
 
-A single `localStorage` key, `ariel-morning-tasks-v1`:
+One `localStorage` key per child, `ariel-morning-tasks-v1` and `ori-morning-tasks-v1`:
 
 ```json
 { "date": "2026-11-29", "done": ["wake", "toilet"] }
 ```
 
+The last selected child is saved under `morning-tasks-selected-child`.
+
 `storage.ts` validates the shape on read, drops unknown task ids, and catches every storage error (private browsing, blocked storage, quota). If storage is unavailable, the app keeps working in memory. The `v1` suffix leaves room for a future schema change without reading old data incorrectly.
 
 ### Celebration
 
-`App` remembers whether all tasks were done on the previous render. Confetti and the melody start only on the transition from "not all done" to "all done", so reopening the app after finishing shows the banner without replaying the celebration. The confetti unmounts after 7 seconds; unchecking a task removes the banner and confetti immediately.
+`Checklist` remembers whether all tasks were done on the previous render. Confetti and the melody start only on the transition from "not all done" to "all done", so reopening the app after finishing shows the banner without replaying the celebration. The confetti unmounts after 7 seconds; unchecking a task removes the banner and confetti immediately.
 
 Confetti is made of plain DOM elements animated with CSS keyframes rather than a canvas, which keeps it dependency-free and testable in jsdom.
 
@@ -149,9 +161,11 @@ The coverage thresholds in `vite.config.ts` are 95% for lines, branches, functio
 
 ## Customizing the tasks
 
-1. Edit the list in `src/lib/tasks.ts`, and add the new id to the `TaskId` union.
+1. Edit the child's list in `src/lib/tasks.ts` (`ARIEL_TASKS` or `ORI_TASKS`), and add any new id to the `TaskId` union.
 2. Add an illustration component in `src/illustrations/TaskIllustrations.tsx` and register it in `TASK_ART` (TypeScript will flag a missing entry).
 3. Update `src/lib/tasks.test.ts` with the new list.
+
+To add a child, add an entry to `CHILDREN` in `src/lib/children.ts` and its id to `ChildId`.
 
 ## Deployment
 

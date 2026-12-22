@@ -1,4 +1,10 @@
-export const STORAGE_KEY = 'ariel-morning-tasks-v1';
+/** Remembers which child's list was open last. */
+export const SELECTED_CHILD_KEY = 'morning-tasks-selected-child';
+
+/** Each child's progress is saved under its own key, for example `ariel-morning-tasks-v1`. */
+export function storageKey(childId: string): string {
+  return `${childId}-morning-tasks-v1`;
+}
 
 interface StoredState {
   date: string;
@@ -16,12 +22,16 @@ function isStoredState(value: unknown): value is StoredState {
 }
 
 /**
- * Loads the completed task ids for the given day.
+ * Loads the completed task ids saved under `key` for the given day.
  * Data saved on any other day is ignored, so every day starts empty.
  */
-export function loadDone<T extends string>(day: string, validIds: readonly T[]): T[] {
+export function loadDone<T extends string>(
+  key: string,
+  day: string,
+  validIds: readonly T[],
+): T[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!isStoredState(parsed) || parsed.date !== day) return [];
@@ -31,11 +41,29 @@ export function loadDone<T extends string>(day: string, validIds: readonly T[]):
   }
 }
 
-export function saveDone(day: string, done: readonly string[]): void {
+export function saveDone(key: string, day: string, done: readonly string[]): void {
   try {
     const state: StoredState = { date: day, done: [...done] };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(key, JSON.stringify(state));
   } catch {
     // Storage may be unavailable (private mode, quota). The app keeps working in memory.
+  }
+}
+
+/** Returns the child whose list was open last, or the first child if there is none. */
+export function loadSelectedChild<T extends string>(childIds: readonly T[]): T {
+  try {
+    const saved = localStorage.getItem(SELECTED_CHILD_KEY);
+    return childIds.find((id) => id === saved) ?? childIds[0];
+  } catch {
+    return childIds[0];
+  }
+}
+
+export function saveSelectedChild(childId: string): void {
+  try {
+    localStorage.setItem(SELECTED_CHILD_KEY, childId);
+  } catch {
+    // Same as above: without storage the choice lasts until the page is closed.
   }
 }

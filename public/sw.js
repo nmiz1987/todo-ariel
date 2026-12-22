@@ -1,6 +1,6 @@
 // Service worker: lets the app install and work offline.
 // Pages use network-first (so updates show up), everything else cache-first.
-const CACHE = 'ariel-v1';
+const CACHE = 'morning-tasks-v2';
 const PRECACHE = ['/', '/manifest.webmanifest', '/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

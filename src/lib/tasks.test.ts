@@ -1,7 +1,10 @@
-import { TASKS, TASK_IDS } from './tasks';
+import { ARIEL_TASKS, ORI_TASKS } from './tasks';
 
-it('has the eight morning tasks in order', () => {
-  expect(TASKS.map((t) => t.title)).toEqual([
+it.each([
+  ['Ariel', ARIEL_TASKS],
+  ['Ori', ORI_TASKS],
+])('has the eight morning tasks in order for %s', (_, tasks) => {
+  expect(tasks.map((t) => t.title)).toEqual([
     'להתעורר',
     'ללכת לשירותים',
     'לצחצח שיניים',
@@ -11,6 +14,5 @@ it('has the eight morning tasks in order', () => {
     'לאכול ארוחת בוקר',
     'לקחת תרופה',
   ]);
-  expect(TASK_IDS).toHaveLength(8);
-  expect(new Set(TASK_IDS).size).toBe(8);
+  expect(new Set(tasks.map((t) => t.id)).size).toBe(8);
 });

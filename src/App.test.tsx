@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import App, { CELEBRATION_MS, SCROLL_DELAY_MS } from './App';
-import { STORAGE_KEY } from './lib/storage';
-import { TASKS } from './lib/tasks';
+import App from './App';
+import { CELEBRATION_MS, SCROLL_DELAY_MS } from './components/Checklist';
+import { storageKey } from './lib/storage';
+import { ARIEL_TASKS as TASKS } from './lib/tasks';
 import * as sound from './lib/sound';
 
 vi.mock('./lib/sound', () => ({
@@ -98,7 +99,7 @@ it('keeps progress after a reload on the same day', () => {
 });
 
 it('shows an empty list when opened on a new day', () => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: '2026-11-28', done: ['wake', 'teeth'] }));
+  localStorage.setItem(storageKey('ariel'), JSON.stringify({ date: '2026-11-28', done: ['wake', 'teeth'] }));
   renderApp();
   expect(document.querySelectorAll('.is-done')).toHaveLength(0);
 });
@@ -138,7 +139,7 @@ it('stops the celebration if a task is unmarked, and celebrates again when redon
 
 it('shows the done banner without replaying confetti when reopened after finishing', () => {
   localStorage.setItem(
-    STORAGE_KEY,
+    storageKey('ariel'),
     JSON.stringify({ date: '2026-11-29', done: TASKS.map((t) => t.id) }),
   );
   renderApp();
@@ -159,6 +160,67 @@ it('works with the real clock when no clock is given', () => {
   expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(8);
 });
 
+describe('switching between the children', () => {
+  const option = (name: string) => screen.getByRole('radio', { name });
+  const choose = (name: string) => fireEvent.click(option(name));
+
+  it('opens on Ariel, and switches the greeting, title and list to Ori', () => {
+    renderApp();
+    expect(option('אריאל')).toBeChecked();
+    expect(document.title).toBe('המשימות של אריאל');
+
+    choose('אורי');
+    expect(option('אורי')).toBeChecked();
+    expect(option('אריאל')).not.toBeChecked();
+    expect(screen.getByRole('heading', { level: 1, name: 'בוקר טוב, אורי!' })).toBeInTheDocument();
+    expect(document.title).toBe('המשימות של אורי');
+    TASKS.forEach((task) => expect(card(task.id)).toHaveTextContent(task.title));
+  });
+
+  it('tracks each child separately', () => {
+    renderApp();
+    tap('wake');
+    tap('teeth');
+
+    choose('אורי');
+    expect(screen.getByText('סיימת 0 מתוך 8 משימות')).toBeInTheDocument();
+    tap('shoes');
+    expect(screen.getByText('סיימת 1 מתוך 8 משימות')).toBeInTheDocument();
+
+    choose('אריאל');
+    expect(screen.getByText('סיימת 2 מתוך 8 משימות')).toBeInTheDocument();
+    expect(card('shoes')).not.toHaveClass('is-done');
+
+    choose('אורי');
+    expect(card('shoes')).toHaveClass('is-done');
+    expect(card('wake')).not.toHaveClass('is-done');
+  });
+
+  it('remembers the selected child after a reload', () => {
+    const first = renderApp();
+    choose('אורי');
+    first.unmount();
+    renderApp();
+    expect(option('אורי')).toBeChecked();
+  });
+
+  it('celebrates only for the child who finished, and does not replay on switching back', () => {
+    renderApp();
+    choose('אורי');
+    TASKS.forEach((t) => tap(t.id));
+    expect(screen.getByText('כל הכבוד, אורי!')).toBeInTheDocument();
+    expect(screen.getByTestId('confetti')).toBeInTheDocument();
+
+    choose('אריאל');
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByTestId('confetti')).toBeNull();
+
+    choose('אורי');
+    expect(screen.getByText('כל הכבוד, אורי!')).toBeInTheDocument();
+    expect(screen.queryByTestId('confetti')).toBeNull();
+    expect(sound.playMelody).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('auto-scroll to the next task', () => {
   let scrolled: { el: Element; opts: ScrollIntoViewOptions | boolean | undefined }[];
@@ -226,6 +288,35 @@ describe('auto-scroll to the next task', () => {
     expect(scrolled).toHaveLength(1);
     expect(scrolled[0].el).toBe(screen.getByRole('main'));
     expect(scrolled[0].opts).toEqual({ behavior: 'smooth', block: 'end' });
+  });
+
+  it('goes to the next task of the child who was switched to, but not on first load', () => {
+    renderApp();
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    expect(scrolled).toHaveLength(0);
+    tap('wake');
+
+    fireEvent.click(screen.getByRole('radio', { name: 'אורי' }));
+    expect(scrolled).toHaveLength(1);
+    expect(scrolled[0].el).toBe(card('wake'));
+
+    // The scroll that was pending for Ariel must not fire on Ori's list.
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    expect(scrolled).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'אריאל' }));
+    expect(scrolled).toHaveLength(2);
+    expect(scrolled[1].el).toBe(card('toilet'));
+    expect(scrolled[1].opts).toEqual({ behavior: 'smooth', block: 'center' });
+  });
+
+  it('goes to the done banner when switching to a child who finished everything', () => {
+    renderApp();
+    TASKS.forEach((t) => tap(t.id));
+    fireEvent.click(screen.getByRole('radio', { name: 'אורי' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'אריאל' }));
+    expect(scrolled.at(-1)?.el).toBe(screen.getByRole('main'));
+    expect(scrolled.at(-1)?.opts).toEqual({ behavior: 'smooth', block: 'end' });
   });
 
   it('jumps without animation when the device asks for reduced motion', () => {
