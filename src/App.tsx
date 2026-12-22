@@ -41,14 +41,16 @@ export default function App({ getNow }: { getNow?: () => Date }) {
   }, [celebrating]);
 
   // After a task is checked, bring the next unfinished task to the middle of
-  // the screen (or the done banner, once everything is finished).
+  // the screen. Once everything is finished, go to the bottom of the page,
+  // where the done banner is.
   useEffect(() => {
     if (!scrollRequest) return;
     const timer = window.setTimeout(() => {
-      const target = pageRef.current?.querySelector('.task-card.is-next, .done-banner');
-      target?.scrollIntoView({
+      const page = pageRef.current;
+      const nextCard = page?.querySelector('.task-card.is-next');
+      (nextCard ?? page)?.scrollIntoView({
         behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        block: 'center',
+        block: nextCard ? 'center' : 'end',
       });
     }, SCROLL_DELAY_MS);
     return () => window.clearTimeout(timer);
@@ -73,7 +75,6 @@ export default function App({ getNow }: { getNow?: () => Date }) {
       <main className="page" ref={pageRef}>
         <Greeting now={new Date(y, m - 1, d)} />
         <ProgressBar completed={done.length} total={total} />
-        {allDone && <DoneBanner />}
         <p id="next-hint" className="visually-hidden">
           המשימה הבאה
         </p>
@@ -89,6 +90,7 @@ export default function App({ getNow }: { getNow?: () => Date }) {
             />
           ))}
         </ul>
+        {allDone && <DoneBanner />}
       </main>
       {celebrating && <Confetti />}
     </div>

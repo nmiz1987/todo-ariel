@@ -147,6 +147,13 @@ it('shows the done banner without replaying confetti when reopened after finishi
   expect(sound.playMelody).not.toHaveBeenCalled();
 });
 
+it('shows the done banner after the task list', () => {
+  renderApp();
+  TASKS.forEach((t) => tap(t.id));
+  const list = screen.getByRole('list', { name: 'משימות הבוקר' });
+  expect(list.nextElementSibling).toBe(screen.getByRole('status'));
+});
+
 it('works with the real clock when no clock is given', () => {
   render(<App />);
   expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(8);
@@ -212,12 +219,13 @@ describe('auto-scroll to the next task', () => {
     expect(scrolled[0].el).toBe(card(TASKS[2].id));
   });
 
-  it('scrolls to the done banner after the last task', () => {
+  it('scrolls to the bottom of the page after the last task', () => {
     renderApp();
     TASKS.forEach((t) => tap(t.id));
     act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
     expect(scrolled).toHaveLength(1);
-    expect(scrolled[0].el).toBe(screen.getByText('כל הכבוד, אריאל!').closest('.done-banner'));
+    expect(scrolled[0].el).toBe(screen.getByRole('main'));
+    expect(scrolled[0].opts).toEqual({ behavior: 'smooth', block: 'end' });
   });
 
   it('jumps without animation when the device asks for reduced motion', () => {
