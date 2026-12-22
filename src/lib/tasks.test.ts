@@ -1,16 +1,16 @@
 import { ARIEL_TASKS, ORI_TASKS } from './tasks';
 
 it.each([
-  ['Ariel', ARIEL_TASKS],
-  ['Ori', ORI_TASKS],
-])('has the eight morning tasks in order for %s', (_, tasks) => {
+  ['Ariel', ARIEL_TASKS, 'אוכל לקרמבו'],
+  ['Ori', ORI_TASKS, 'מים לקרמבו'],
+])('has the eight morning tasks in order for %s', (_, tasks, kremboTask) => {
   expect(tasks.map((t) => t.title)).toEqual([
     'להתעורר',
     'ללכת לשירותים',
     'לצחצח שיניים',
     'לנעול נעליים',
     'להסתרק',
-    'אוכל לקרמבו',
+    kremboTask,
     'לאכול ארוחת בוקר',
     'לקחת תרופה',
   ]);

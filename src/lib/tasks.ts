@@ -1,4 +1,4 @@
-export type TaskId = 'wake' | 'toilet' | 'teeth' | 'shoes' | 'hair' | 'krembo' | 'breakfast' | 'medicine';
+export type TaskId = 'wake' | 'toilet' | 'teeth' | 'shoes' | 'hair' | 'krembo' | 'krembo-water' | 'breakfast' | 'medicine';
 
 export interface Task {
   id: TaskId;
@@ -23,7 +23,7 @@ export const ORI_TASKS: readonly Task[] = [
   { id: 'teeth', title: 'לצחצח שיניים' },
   { id: 'shoes', title: 'לנעול נעליים' },
   { id: 'hair', title: 'להסתרק' },
-  { id: 'krembo', title: 'אוכל לקרמבו' },
+  { id: 'krembo-water', title: 'מים לקרמבו' },
   { id: 'breakfast', title: 'לאכול ארוחת בוקר' },
   { id: 'medicine', title: 'לקחת תרופה' },
 ];
