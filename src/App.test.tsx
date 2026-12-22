@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import App from './App';
 import { CELEBRATION_MS, SCROLL_DELAY_MS } from './components/Checklist';
 import { storageKey } from './lib/storage';
-import { ARIEL_TASKS as TASKS } from './lib/tasks';
+import { ARIEL_TASKS as TASKS, ORI_TASKS } from './lib/tasks';
 import * as sound from './lib/sound';
 
 vi.mock('./lib/sound', () => ({
@@ -174,7 +174,7 @@ describe('switching between the children', () => {
     expect(option('אריאל')).not.toBeChecked();
     expect(screen.getByRole('heading', { level: 1, name: 'בוקר טוב, אורי!' })).toBeInTheDocument();
     expect(document.title).toBe('המשימות של אורי');
-    TASKS.forEach((task) => expect(card(task.id)).toHaveTextContent(task.title));
+    ORI_TASKS.forEach((task) => expect(card(task.id)).toHaveTextContent(task.title));
   });
 
   it('tracks each child separately', () => {
@@ -207,7 +207,7 @@ describe('switching between the children', () => {
   it('celebrates only for the child who finished, and does not replay on switching back', () => {
     renderApp();
     choose('אורי');
-    TASKS.forEach((t) => tap(t.id));
+    ORI_TASKS.forEach((t) => tap(t.id));
     expect(screen.getByText('כל הכבוד, אורי!')).toBeInTheDocument();
     expect(screen.getByTestId('confetti')).toBeInTheDocument();
 

@@ -202,10 +202,10 @@ export function HairArt() {
   );
 }
 
-export function KremboArt() {
+/** Krembo the dog, shared by the food and the water illustrations. */
+function KremboDog() {
   return (
-    <Frame bg="#fff1d6">
-      {/* dog */}
+    <>
       <ellipse cx="36" cy="40" rx="9" ry="17" transform="rotate(22 36 40)" fill="#a8724f" />
       <ellipse cx="84" cy="40" rx="9" ry="17" transform="rotate(-22 84 40)" fill="#a8724f" />
       <circle cx="60" cy="46" r="23" fill="#f0d3b2" />
@@ -220,6 +220,14 @@ export function KremboArt() {
       <path d="M58 57 Q60 64 62 57 Z" fill="#f28bb0" />
       <circle cx="45" cy="52" r="3" fill={BLUSH} />
       <circle cx="75" cy="52" r="3" fill={BLUSH} />
+    </>
+  );
+}
+
+export function KremboArt() {
+  return (
+    <Frame bg="#fff1d6">
+      <KremboDog />
       {/* bowl */}
       <path d="M24 80 H96 L89 102 Q60 108 31 102 Z" fill="#e17ea0" />
       <ellipse cx="60" cy="80" rx="36" ry="7" fill="#f7b6c8" />
@@ -235,6 +243,27 @@ export function KremboArt() {
         <circle cx="52" cy="93.5" r="3" />
         <circle cx="68" cy="89.5" r="3" />
         <circle cx="68" cy="93.5" r="3" />
+      </g>
+    </Frame>
+  );
+}
+
+export function KremboWaterArt() {
+  return (
+    <Frame bg="#fff1d6">
+      <KremboDog />
+      {/* bowl of water */}
+      <path d="M24 80 H96 L89 102 Q60 108 31 102 Z" fill="#a894e6" />
+      <ellipse cx="60" cy="80" rx="36" ry="7" fill="#c9b8f2" />
+      <ellipse cx="60" cy="80" rx="30" ry="5" fill="#6fc3e8" />
+      <path d="M40 79.5 Q46 77 52 79.5 T64 79.5" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+      <path d="M68 82 Q73 80 78 82" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+      {/* drop on the bowl */}
+      <path transform="translate(60 94)" d={DROP} fill="#ffffff" />
+      {/* splashing drops */}
+      <g fill="#8fd3f0" stroke="#5fb4db" strokeWidth="1.5">
+        <path transform="translate(24 66)" d={DROP} />
+        <path transform="translate(97 65)" d={DROP} />
       </g>
     </Frame>
   );
@@ -312,6 +341,7 @@ export const TASK_ART: Record<TaskId, () => ReactElement> = {
   shoes: ShoesArt,
   hair: HairArt,
   krembo: KremboArt,
+  'krembo-water': KremboWaterArt,
   breakfast: BreakfastArt,
   medicine: MedicineArt,
 };
