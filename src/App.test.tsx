@@ -290,6 +290,35 @@ describe('auto-scroll to the next task', () => {
     expect(scrolled[0].opts).toEqual({ behavior: 'smooth', block: 'end' });
   });
 
+  it('goes to the next task of the child who was switched to, but not on first load', () => {
+    renderApp();
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    expect(scrolled).toHaveLength(0);
+    tap('wake');
+
+    fireEvent.click(screen.getByRole('radio', { name: 'אורי' }));
+    expect(scrolled).toHaveLength(1);
+    expect(scrolled[0].el).toBe(card('wake'));
+
+    // The scroll that was pending for Ariel must not fire on Ori's list.
+    act(() => vi.advanceTimersByTime(SCROLL_DELAY_MS));
+    expect(scrolled).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'אריאל' }));
+    expect(scrolled).toHaveLength(2);
+    expect(scrolled[1].el).toBe(card('toilet'));
+    expect(scrolled[1].opts).toEqual({ behavior: 'smooth', block: 'center' });
+  });
+
+  it('goes to the done banner when switching to a child who finished everything', () => {
+    renderApp();
+    TASKS.forEach((t) => tap(t.id));
+    fireEvent.click(screen.getByRole('radio', { name: 'אורי' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'אריאל' }));
+    expect(scrolled.at(-1)?.el).toBe(screen.getByRole('main'));
+    expect(scrolled.at(-1)?.opts).toEqual({ behavior: 'smooth', block: 'end' });
+  });
+
   it('jumps without animation when the device asks for reduced motion', () => {
     window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
     renderApp();

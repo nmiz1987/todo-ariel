@@ -8,6 +8,7 @@ const CHILD_IDS = CHILDREN.map((c) => c.id);
 
 export default function App({ getNow }: { getNow?: () => Date }) {
   const [childId, setChildId] = useState<ChildId>(() => loadSelectedChild(CHILD_IDS));
+  const [hasSwitched, setHasSwitched] = useState(false);
   const pageRef = useRef<HTMLElement>(null);
   const child = CHILDREN.find((c) => c.id === childId)!;
 
@@ -17,6 +18,7 @@ export default function App({ getNow }: { getNow?: () => Date }) {
 
   const selectChild = (id: ChildId) => {
     setChildId(id);
+    setHasSwitched(true);
     saveSelectedChild(id);
   };
 
@@ -25,7 +27,13 @@ export default function App({ getNow }: { getNow?: () => Date }) {
       <main className="page" ref={pageRef}>
         <ChildSwitch selected={childId} onSelect={selectChild} />
         {/* The key gives each child a fresh checklist, so no state leaks between them. */}
-        <Checklist key={child.id} child={child} pageRef={pageRef} getNow={getNow} />
+        <Checklist
+          key={child.id}
+          child={child}
+          pageRef={pageRef}
+          scrollOnMount={hasSwitched}
+          getNow={getNow}
+        />
       </main>
     </div>
   );

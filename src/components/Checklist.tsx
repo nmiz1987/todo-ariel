@@ -18,15 +18,29 @@ function prefersReducedMotion() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
+/**
+ * Brings the next unfinished task to the middle of the screen. Once everything
+ * is finished, goes to the bottom of the page, where the done banner is.
+ */
+function scrollToNext(page: HTMLElement | null) {
+  const nextCard = page?.querySelector('.task-card.is-next');
+  (nextCard ?? page)?.scrollIntoView({
+    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    block: nextCard ? 'center' : 'end',
+  });
+}
+
 interface Props {
   child: Child;
   /** The scrolling page element that contains this checklist. */
   pageRef: RefObject<HTMLElement | null>;
+  /** Scroll to the next task as soon as the list appears, for example after switching child. */
+  scrollOnMount?: boolean;
   getNow?: () => Date;
 }
 
 /** One child's checklist. Render it with a `key` per child, so each child has its own state. */
-export function Checklist({ child, pageRef, getNow }: Props) {
+export function Checklist({ child, pageRef, scrollOnMount = false, getNow }: Props) {
   const { tasks } = child;
   const taskIds = useMemo(() => tasks.map((t) => t.id), [tasks]);
   const { day, done, toggle, isDone } = useDailyTasks(storageKey(child.id), taskIds, getNow);
@@ -51,19 +65,14 @@ export function Checklist({ child, pageRef, getNow }: Props) {
     return () => window.clearTimeout(timer);
   }, [celebrating]);
 
-  // After a task is checked, bring the next unfinished task to the middle of
-  // the screen. Once everything is finished, go to the bottom of the page,
-  // where the done banner is.
+  useEffect(() => {
+    if (scrollOnMount) scrollToNext(pageRef.current);
+  }, [scrollOnMount, pageRef]);
+
+  // Also move to the next task after one is checked.
   useEffect(() => {
     if (!scrollRequest) return;
-    const timer = window.setTimeout(() => {
-      const page = pageRef.current;
-      const nextCard = page?.querySelector('.task-card.is-next');
-      (nextCard ?? page)?.scrollIntoView({
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        block: nextCard ? 'center' : 'end',
-      });
-    }, SCROLL_DELAY_MS);
+    const timer = window.setTimeout(() => scrollToNext(pageRef.current), SCROLL_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [scrollRequest, pageRef]);
 
