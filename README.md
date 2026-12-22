@@ -9,7 +9,7 @@ The interface is in Hebrew and laid out right to left. It works on desktop, phon
 - **Seven illustrated tasks**, each with a hand-drawn SVG illustration (no emoji or image assets), for a child who can't read yet.
 - **Tap to toggle.** Tapping a card marks it done; tapping again undoes it. Tasks can be done in any order, and the first unfinished task is highlighted as "next".
 - **Progress bar** that fills right to left, with one dot per task and a live text label for screen readers.
-- **Celebration.** Finishing the last task triggers confetti and a short original melody, and shows a "well done" banner.
+- **Celebration.** Finishing the last task triggers confetti and a short original melody, shows a "well done" banner at the end of the list, and scrolls to the bottom of the page.
 - **Sound feedback.** A short chime when a task is checked and a softer tone when it is unchecked, generated with the Web Audio API.
 - **Daily reset.** Progress survives refreshes and closing the browser, and a fresh list starts at local midnight.
 - **Local only.** Nothing is sent to a server, and devices do not sync.
